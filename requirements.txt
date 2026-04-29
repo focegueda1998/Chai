@@ -53,4 +53,4 @@ seaborn
 notebook
 colab-xterm
 langchain-openai
-vllm --torch-backend=auto
+vllm

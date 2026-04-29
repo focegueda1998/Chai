@@ -1,0 +1,31 @@
+#!/bin/bash
+set -euo pipefail
+
+# Low-VRAM-safe defaults. Override any of these via environment variables.
+MODEL_ID="${MODEL_ID:-Qwen/Qwen3-4B-AWQ}"
+QUANTIZATION="${QUANTIZATION:-awq_marlin}"
+MAX_MODEL_LEN="${MAX_MODEL_LEN:-auto}"
+GPU_MEMORY_UTILIZATION="${GPU_MEMORY_UTILIZATION:-0.8}"
+MAX_NUM_SEQS="${MAX_NUM_SEQS:-16}"
+KV_CACHE_DTYPE="${KV_CACHE_DTYPE:-auto}"
+CPU_OFFLOAD_GB="${CPU_OFFLOAD_GB:-16}"
+TOOL_PARSER="${TOOL_PARSER:-hermes}"
+REASONING_PARSER="${REASONING_PARSER:-qwen3}"
+CHAT_TEMPLATE="${CHAT_TEMPLATE:-{\"enable_thinking\": false}}"
+
+# Helps reduce allocator fragmentation for tight-memory loads.
+export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
+
+python -m vllm.entrypoints.openai.api_server \
+        --model "${MODEL_ID}" \
+        --quantization "${QUANTIZATION}" \
+        --enforce-eager \
+        --max-model-len "${MAX_MODEL_LEN}" \
+        --gpu-memory-utilization "${GPU_MEMORY_UTILIZATION}" \
+        --kv-cache-dtype "${KV_CACHE_DTYPE}" \
+        --max-num-seqs "${MAX_NUM_SEQS}" \
+        --cpu-offload-gb "${CPU_OFFLOAD_GB}" \
+        --enable-auto-tool-choice \
+        --tool-call-parser "${TOOL_PARSER}" \
+        --reasoning-parser "${REASONING_PARSER}" \
+        --default-chat-template-kwargs "${CHAT_TEMPLATE}"

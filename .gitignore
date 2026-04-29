@@ -1,6 +1,6 @@
 .env
 cookies.txt
-venv/
+venv
 ffmpeg/
 __pycache__/
 error.log

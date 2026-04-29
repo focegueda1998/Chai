@@ -19,12 +19,10 @@ spec:
       limits:
         memory: 16Gi
         cpu: 16000m
-        ephemeral-storage: 100Gi
         nvidia.com/gpu: 1
       requests:
         memory: 16Gi
         cpu: 16000m
-        ephemeral-storage: 100Gi
         nvidia.com/gpu: 1
     volumeMounts:
     - name: config-volume
@@ -42,6 +40,7 @@ spec:
       source venv/bin/activate; \
       pip install --upgrade pip; \
       pip install uv; \
+      uv pip install --torch-backend=auto -r /config/Chai/requirements.txt; \
       deactivate; \
       echo 'source /venvs/venv/bin/activate' > ~/.bashrc; \
       tail -f /dev/null;
