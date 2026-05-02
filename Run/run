@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
 # Low-VRAM-safe defaults. Override any of these via environment variables.
 MODEL_ID="${MODEL_ID:-Qwen/Qwen3-4B-AWQ}"
 QUANTIZATION="${QUANTIZATION:-awq_marlin}"
@@ -12,20 +14,32 @@ CPU_OFFLOAD_GB="${CPU_OFFLOAD_GB:-16}"
 TOOL_PARSER="${TOOL_PARSER:-hermes}"
 REASONING_PARSER="${REASONING_PARSER:-qwen3}"
 CHAT_TEMPLATE="${CHAT_TEMPLATE:-{\"enable_thinking\": false}}"
+HOST="${HOST:-0.0.0.0}"
+PORT="${PORT:-8000}"
 
 # Helps reduce allocator fragmentation for tight-memory loads.
 export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 
+# Keep FlashInfer JIT artifacts scoped to this project to avoid stale cross-venv include paths.
+export FLASHINFER_WORKSPACE_BASE="${FLASHINFER_WORKSPACE_BASE:-${PROJECT_ROOT}}"
+
+# Optional: clear project-local FlashInfer JIT cache before startup.
+if [[ "${RESET_FLASHINFER_CACHE:-0}" == "1" ]]; then
+        rm -rf "${FLASHINFER_WORKSPACE_BASE}/.cache/flashinfer"
+fi
+
 python -m vllm.entrypoints.openai.api_server \
         --model "${MODEL_ID}" \
         --quantization "${QUANTIZATION}" \
-        --enforce-eager \
         --max-model-len "${MAX_MODEL_LEN}" \
         --gpu-memory-utilization "${GPU_MEMORY_UTILIZATION}" \
+        --enforce-eager \
         --kv-cache-dtype "${KV_CACHE_DTYPE}" \
         --max-num-seqs "${MAX_NUM_SEQS}" \
         --cpu-offload-gb "${CPU_OFFLOAD_GB}" \
         --enable-auto-tool-choice \
         --tool-call-parser "${TOOL_PARSER}" \
         --reasoning-parser "${REASONING_PARSER}" \
-        --default-chat-template-kwargs "${CHAT_TEMPLATE}"
+        --default-chat-template-kwargs "${CHAT_TEMPLATE}" \
+        --host "${HOST}" \
+        --port "${PORT}"

@@ -4,3 +4,5 @@ venv
 ffmpeg/
 __pycache__/
 error.log
+*.ipynb
+.cache/

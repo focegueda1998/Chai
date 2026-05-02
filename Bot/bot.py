@@ -10,7 +10,6 @@ class Chai(commands.Bot):
     def __init__(self, prefix = '$chai ', intents = discord.Intents.all(), cogs_list = []):
         intents.messages = True
         super().__init__(command_prefix = prefix, intents = intents)
-
         self.cogs_list = cogs_list
 
     async def setup(self):
